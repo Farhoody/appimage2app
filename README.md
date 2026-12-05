@@ -18,6 +18,13 @@ GNOME, KDE, XFCE, etc.)
 
 ## Usage
 
+Open a terminal in the folder where you downloaded `appimage2app.py` (usually
+`~/Downloads`):
+
+```bash
+cd ~/Downloads
+```
+
 Add one AppImage:
 
 ```bash
@@ -37,8 +44,9 @@ python3 appimage2app.py --watch
 ```
 
 After `--watch`, any AppImage that finishes downloading into `~/Downloads` is added to your
-menu on its own, and you get a desktop notification. Don't move the script afterwards: the
-watcher runs it from where it was.
+menu on its own, and you get a desktop notification. The watcher runs its own copy of the
+script, saved to `~/.local/bin/appimage2app.py`, so you can move or delete the file you
+downloaded.
 
 > **⚠️ Security warning:** adding an AppImage means running it (see
 > [Things to know](#things-to-know)), and `--watch` does that automatically to *every*
@@ -107,6 +115,9 @@ Shows the security warning and asks you to confirm, then writes two small system
 
 - `appimage2app.path` watches `~/Downloads`.
 - `appimage2app.service` runs this script on `~/Downloads` whenever it changes.
+
+The watcher runs a copy of the script saved to `~/.local/bin/`, so it keeps working
+even if the downloaded file is moved or deleted.
 
 It then switches them on and adds any AppImages already in Downloads. Browsers only give a
 download its final name once it has finished, so half-downloaded files are never picked up.
