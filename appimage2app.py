@@ -12,6 +12,7 @@ ICONS_FOLDER = HOME / ".local/share/icons"
 MENU_FOLDER = HOME / ".local/share/applications"
 DOWNLOADS_FOLDER = HOME / "Downloads" #You might want to change this if your downloads folder uses another name (like in another language)
 SYSTEMD_FOLDER = HOME / ".config/systemd/user"
+SCRIPTS_FOLDER = HOME / ".local/bin"
 GENERIC_ICON = "application-x-executable"
 
 
@@ -214,7 +215,7 @@ def watch_downloads():
 
     It takes two small files:
       appimage2app.path     watches the Downloads folder
-      appimage2app.service  what to run when it changes (this script, on Downloads)
+      appimage2app.service  what to run when it changes (a copy of this script, on Downloads)
     Browsers rename a download only once it is finished, so partial files are skipped.
     """
     if not shutil.which("systemctl"):
@@ -237,6 +238,14 @@ def watch_downloads():
     python = sys.executable             # the python running this script
     this_script = Path(__file__).resolve()
 
+    # Copy this script to a permanent place for the watcher to run, so it keeps
+    # working even if the downloaded copy is moved or deleted.
+    SCRIPTS_FOLDER.mkdir(parents=True, exist_ok=True)
+    installed_script = SCRIPTS_FOLDER / "appimage2app.py"
+    if this_script != installed_script:
+        shutil.copy(this_script, installed_script)
+    installed_script.chmod(0o755)
+
     watcher = (
         "[Path]\n"
         "PathChanged=" + str(DOWNLOADS_FOLDER) + "\n"
@@ -247,7 +256,7 @@ def watch_downloads():
     service = (
         "[Service]\n"
         "Type=oneshot\n"
-        'ExecStart="' + python + '" "' + str(this_script) + '" "' + str(DOWNLOADS_FOLDER) + '"\n'
+        'ExecStart="' + python + '" "' + str(installed_script) + '" "' + str(DOWNLOADS_FOLDER) + '"\n'
     )
 
     SYSTEMD_FOLDER.mkdir(parents=True, exist_ok=True)
@@ -262,7 +271,8 @@ def watch_downloads():
         sys.exit(1)
 
     print("Watching " + str(DOWNLOADS_FOLDER) + ". New AppImages there will be added automatically.")
-    print("Don't move this script; the watcher runs it from where it is now.")
+    print("The watcher runs its own copy: " + str(installed_script))
+    print("You can move or delete the file you downloaded.")
     print("To stop:  systemctl --user disable --now appimage2app.path")
 
     add_folder(DOWNLOADS_FOLDER)  # also add any AppImages that are already there
