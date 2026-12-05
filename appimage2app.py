@@ -18,7 +18,10 @@ GENERIC_ICON = "application-x-executable"
 def main():
     # sys.argv is what was typed: ["appimage2app.py", "<file, folder or --watch>"]
     if len(sys.argv) != 2:
-        print(__doc__)
+        print("Usage:")
+        print("  python3 appimage2app.py Some-App.AppImage    add one AppImage")
+        print("  python3 appimage2app.py ~/Downloads          add every AppImage in a folder")
+        print("  python3 appimage2app.py --watch              add new downloads automatically")
         sys.exit(1)
 
     choice = sys.argv[1]
@@ -218,6 +221,18 @@ def watch_downloads():
         print("--watch needs systemd, which this system doesn't have.")
         print("You can still add AppImages by running this script yourself.")
         sys.exit(1)
+
+    print("WARNING: to read an AppImage's name and icon, this script has to run it")
+    print("(the app doesn't start, but the file's own code does). With --watch, that")
+    print("happens automatically to every AppImage that lands in your Downloads folder.")
+    print("Some browsers save downloads without asking, so a website could start a")
+    print("download of a harmful file disguised as an AppImage, and it would be run.")
+    print()
+    answer = input("Turn on --watch anyway? [y/N] ")
+    if answer.strip().lower() != "y":
+        print("Not turned on. You can still add AppImages by running this script yourself.")
+        return
+    print()
 
     python = sys.executable             # the python running this script
     this_script = Path(__file__).resolve()
